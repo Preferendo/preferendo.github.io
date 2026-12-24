@@ -63,7 +63,7 @@
 
   <div class="tags">
     <button class="tag" data-panel="hiking" aria-expanded="false">⛰️ Hiking</button>
-    <span class="tag" aria-disabled="true">📚 Manga</span>
+    <button class="tag" data-panel="manga" aria-expanded="false">📚 Manga</button>
     <span class="tag" aria-disabled="true">⛺ Camping</span>
   </div>
 
@@ -116,16 +116,61 @@
     </div>
   </section>
 
+  <section class="panel" id="panel-manga" lang="ja">
+    <div class="card">
+      <h3>随興旅<span class="meta">石坂ケンタ</span></h3>
+      <p>いちばん追いかけている作品。派手な事件はないけれど、旅先の空気と人の距離感が丁寧に描かれていて、読むたびにどこかへ出かけたくなる。</p>
+    </div>
+    <div class="card">
+      <h3>明日ちゃんのセーラー服<span class="meta">博</span></h3>
+      <p>光の描き方がとにかく美しい。田舎の中学校と少女たちの日常を、ここまで眩しく描ける漫画はなかなかない。</p>
+    </div>
+    <div class="card">
+      <h3>スーサイドガール<span class="meta">中山敦支</span></h3>
+      <p>ダークな世界観と圧倒的な画力。重いテーマを扱いながら、読ませる力がすごい。</p>
+    </div>
+    <div class="card">
+      <h3>家庭教師ヒットマンREBORN!<span class="meta">天野明</span></h3>
+      <p>少年漫画の王道。仲間との絆と成長を描き切った全42巻は、今読んでも熱い。</p>
+    </div>
+    <div class="card">
+      <h3>雷雷雷<span class="meta">ヨシアキ</span></h3>
+      <p>宇宙害獣駆除会社で働く市ヶ谷スミレの物語。テンポのいいバトルと、どこかシュールな笑いが癖になる。</p>
+    </div>
+    <div class="card">
+      <h3>放課後ていぼう日誌<span class="meta">小坂泰之</span></h3>
+      <p>放課後に堤防で釣りをする女子高生たち。海風と夕焼けの空気感がたまらない、ゆるくて心地いい釣り漫画。</p>
+    </div>
+    <div class="card">
+      <h3>ゆるキャン△<span class="meta">あfろ</span></h3>
+      <p>キャンプの楽しさを教えてくれた作品。冬の湖畔で食べるカップ麺の美味しさは、この漫画で知った。</p>
+    </div>
+    <div class="card">
+      <h3>山と食欲と私<span class="meta">信濃川日出雄</span></h3>
+      <p>単独登山女子の山ごはん日記。山で食べるごはんの描写がとにかく美味しそうで、読むとお腹が空く。</p>
+    </div>
+  </section>
+
   <footer>preferendo.loc.cc</footer>
 </main>
 
 <script>
-  const tag = document.querySelector('.tag[data-panel]');
-  const panel = document.getElementById('panel-hiking');
-  tag.addEventListener('click', () => {
-    const open = panel.classList.toggle('open');
-    tag.classList.toggle('active', open);
-    tag.setAttribute('aria-expanded', open);
+  const tags = document.querySelectorAll('.tag[data-panel]');
+  tags.forEach(tag => {
+    tag.addEventListener('click', () => {
+      const panel = document.getElementById('panel-' + tag.dataset.panel);
+      const wasOpen = panel.classList.contains('open');
+      tags.forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-expanded', 'false');
+        document.getElementById('panel-' + t.dataset.panel).classList.remove('open');
+      });
+      if (!wasOpen) {
+        panel.classList.add('open');
+        tag.classList.add('active');
+        tag.setAttribute('aria-expanded', 'true');
+      }
+    });
   });
 
   const subtags = document.querySelectorAll('.subtag');
