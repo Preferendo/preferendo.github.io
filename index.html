@@ -53,6 +53,16 @@
   .card h3 { margin: 0 0 .35rem; font-size: 1.05rem; letter-spacing: .04em; }
   .card h3 .meta { font-weight: 400; font-size: .82rem; color: var(--faint); margin-left: .5rem; letter-spacing: 0; }
   .card p { margin: 0; line-height: 1.75; color: var(--muted); font-size: .95rem; }
+  .card { overflow: hidden; }
+  .card-img {
+    display: block; width: calc(100% + 2.6rem); max-width: none;
+    margin: -1.1rem -1.3rem 1rem; height: 240px;
+    object-fit: cover; object-position: center;
+  }
+  #sub-brands .card-img { height: 300px; object-position: center 22%; }
+  #sub-mountains .card-img { height: 220px; }
+  #panel-manga .card-img { height: 380px; object-position: center 12%; }
+  #sub-gear .card-img { height: 260px; }
   footer { margin-top: 3rem; font-size: .8rem; color: var(--faint); text-align: center; }
 </style>
 </head>
@@ -64,7 +74,7 @@
   <div class="tags">
     <button class="tag" data-panel="hiking" aria-expanded="false">⛰️ Hiking</button>
     <button class="tag" data-panel="manga" aria-expanded="false">📚 Manga</button>
-    <span class="tag" aria-disabled="true">⛺ Camping</span>
+    <button class="tag" data-panel="camping" aria-expanded="false">⛺ Camping</button>
   </div>
 
   <section class="panel" id="panel-hiking">
@@ -75,22 +85,27 @@
 
     <div class="subpanel" id="sub-brands">
       <div class="card">
+        <img class="card-img" src="images/nanamica.jpg" alt="nanamica" loading="lazy">
         <h3>nanamica<span class="meta">Tokyo, Japan</span></h3>
         <p>Quiet, functional clothing that works in the city and on the trail. Their M51 parka is the piece I keep coming back to — plain on the outside, thoughtfully made underneath.</p>
       </div>
       <div class="card">
+        <img class="card-img" src="images/goldwin.jpg" alt="Goldwin" loading="lazy">
         <h3>Goldwin<span class="meta">Japan</span></h3>
         <p>Technical outdoor gear with a clean, minimal look. Goldwin makes serious mountain clothing that never shouts about it.</p>
       </div>
       <div class="card">
+        <img class="card-img" src="images/and-wander.jpg" alt="and wander" loading="lazy">
         <h3>and wander<span class="meta">Tokyo, Japan</span></h3>
         <p>Founded by two former Issey Miyake designers. Reflective details, unusual fabrics, and a playful take on hiking gear — function with a sense of humor.</p>
       </div>
       <div class="card">
+        <img class="card-img" src="images/tnf-purple-label.jpg" alt="The North Face Purple Label" loading="lazy">
         <h3>The North Face Purple Label<span class="meta">Japan</span></h3>
         <p>The Japan-only line by nanamica's Eiichiro Homma. Classic outdoor silhouettes remade in better fabrics, cut for everyday life.</p>
       </div>
       <div class="card">
+        <img class="card-img" src="images/snow-peak.jpg" alt="Snow Peak" loading="lazy">
         <h3>Snow Peak<span class="meta">Niigata, Japan</span></h3>
         <p>Camping equipment built to last decades, and clothing to match. Their insulated pants are made for cold mornings at the campsite.</p>
       </div>
@@ -98,18 +113,22 @@
 
     <div class="subpanel" id="sub-mountains">
       <div class="card">
+        <img class="card-img" src="images/mount-fuji.jpg" alt="Mount Fuji" loading="lazy">
         <h3>Mount Fuji<span class="meta">3,776 m · Shizuoka / Yamanashi, Japan</span></h3>
         <p>Japan's highest peak and its most famous silhouette. Most people climb at night to watch the sunrise from the summit — a long, slow line of headlamps up the volcanic slope.</p>
       </div>
       <div class="card">
+        <img class="card-img" src="images/mount-takao.jpg" alt="Mount Takao" loading="lazy">
         <h3>Mount Takao<span class="meta">599 m · Tokyo, Japan</span></h3>
         <p>An easy day hike an hour from central Tokyo, with a temple halfway up and, on a clear winter morning, a view of Mount Fuji from the top.</p>
       </div>
       <div class="card">
+        <img class="card-img" src="images/huangshan.jpg" alt="Mount Huang (Huangshan)" loading="lazy">
         <h3>Mount Huang (Huangshan)<span class="meta">1,864 m · Anhui, China</span></h3>
         <p>Granite peaks, twisted pines, and a sea of clouds. The mountain that shaped centuries of Chinese landscape painting — best seen at dawn, before the crowds.</p>
       </div>
       <div class="card">
+        <img class="card-img" src="images/zijin-mountain.jpg" alt="Zijin Mountain" loading="lazy">
         <h3>Zijin Mountain<span class="meta">448 m · Nanjing, China</span></h3>
         <p>The green hill on Nanjing's east side, close enough for a morning walk before class. Forest paths, old stone steps, and the city spread out below.</p>
       </div>
@@ -118,36 +137,102 @@
 
   <section class="panel" id="panel-manga" lang="ja">
     <div class="card">
+        <img class="card-img" src="images/suikoryo.jpg" alt="随興旅" loading="lazy">
       <h3>随興旅<span class="meta">石坂ケンタ</span></h3>
       <p>いちばん追いかけている作品。派手な事件はないけれど、旅先の空気と人の距離感が丁寧に描かれていて、読むたびにどこかへ出かけたくなる。</p>
     </div>
     <div class="card">
+        <img class="card-img" src="images/ashita-chan.jpg" alt="明日ちゃんのセーラー服" loading="lazy">
       <h3>明日ちゃんのセーラー服<span class="meta">博</span></h3>
       <p>光の描き方がとにかく美しい。田舎の中学校と少女たちの日常を、ここまで眩しく描ける漫画はなかなかない。</p>
     </div>
     <div class="card">
+        <img class="card-img" src="images/suicide-girl.jpg" alt="スーサイドガール" loading="lazy">
       <h3>スーサイドガール<span class="meta">中山敦支</span></h3>
       <p>ダークな世界観と圧倒的な画力。重いテーマを扱いながら、読ませる力がすごい。</p>
     </div>
     <div class="card">
+        <img class="card-img" src="images/reborn.jpg" alt="家庭教師ヒットマンREBORN!" loading="lazy">
       <h3>家庭教師ヒットマンREBORN!<span class="meta">天野明</span></h3>
       <p>少年漫画の王道。仲間との絆と成長を描き切った全42巻は、今読んでも熱い。</p>
     </div>
     <div class="card">
+        <img class="card-img" src="images/rairairai.jpg" alt="雷雷雷" loading="lazy">
       <h3>雷雷雷<span class="meta">ヨシアキ</span></h3>
       <p>宇宙害獣駆除会社で働く市ヶ谷スミレの物語。テンポのいいバトルと、どこかシュールな笑いが癖になる。</p>
     </div>
     <div class="card">
+        <img class="card-img" src="images/teibou.jpg" alt="放課後ていぼう日誌" loading="lazy">
       <h3>放課後ていぼう日誌<span class="meta">小坂泰之</span></h3>
       <p>放課後に堤防で釣りをする女子高生たち。海風と夕焼けの空気感がたまらない、ゆるくて心地いい釣り漫画。</p>
     </div>
     <div class="card">
+        <img class="card-img" src="images/yurucamp.jpg" alt="ゆるキャン△" loading="lazy">
       <h3>ゆるキャン△<span class="meta">あfろ</span></h3>
       <p>キャンプの楽しさを教えてくれた作品。冬の湖畔で食べるカップ麺の美味しさは、この漫画で知った。</p>
     </div>
     <div class="card">
+        <img class="card-img" src="images/yama-to-shokuyoku.jpg" alt="山と食欲と私" loading="lazy">
       <h3>山と食欲と私<span class="meta">信濃川日出雄</span></h3>
       <p>単独登山女子の山ごはん日記。山で食べるごはんの描写がとにかく美味しそうで、読むとお腹が空く。</p>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-camping" lang="zh-Hans">
+    <div class="subtags">
+      <button class="subtag" data-sub="gear" aria-expanded="false">露营工具</button>
+      <button class="subtag" data-sub="tips" aria-expanded="false">提醒</button>
+    </div>
+
+    <div class="subpanel" id="sub-gear">
+      <div class="card">
+        <img class="card-img" src="images/snowpeak-cup.jpg" alt="Snow Peak 钛金属单层杯 450" loading="lazy">
+        <h3>Snow Peak 钛金属单层杯 450<span class="meta">Snow Peak</span></h3>
+        <p>钛杯是露营的仪式感来源：轻、导热快、不会有金属味。450ml 刚好一杯咖啡加一点余量，杯柄可折叠，塞进包侧袋不占地方。</p>
+      </div>
+      <div class="card">
+        <img class="card-img" src="images/trangia-stove.jpg" alt="Trangia 酒精炉套装" loading="lazy">
+        <h3>Trangia 酒精炉套装<span class="meta">Trangia</span></h3>
+        <p>瑞典老牌的防风酒精炉，结构简单到几乎不会坏。风大时火焰照样稳，煮水做饭都行，就是火力慢一点，适合不赶时间的营地。</p>
+      </div>
+      <div class="card">
+        <img class="card-img" src="images/helinox-chair.jpg" alt="Helinox Chair One" loading="lazy">
+        <h3>Helinox Chair One<span class="meta">Helinox</span></h3>
+        <p>不到一公斤的折叠椅，收起来只有一瓶水大小。坐感比想象中稳，营地里有一把自己的椅子，幸福感直接翻倍。</p>
+      </div>
+      <div class="card">
+        <img class="card-img" src="images/goalzero-lantern.jpg" alt="Goal Zero Lighthouse Micro" loading="lazy">
+        <h3>Goal Zero Lighthouse Micro<span class="meta">Goal Zero</span></h3>
+        <p>小巧的充电营灯，暖光不刺眼，挂在帐篷里刚好。还能当移动电源给手机应急充电，一物两用。</p>
+      </div>
+      <div class="card">
+        <img class="card-img" src="images/msr-pocketrocket.jpg" alt="MSR PocketRocket 2" loading="lazy">
+        <h3>MSR PocketRocket 2<span class="meta">MSR</span></h3>
+        <p>巴掌大的气炉头，烧一升水只要三分多钟。徒步露营的经典选择，轻便可靠，配个钛锅就是完整的厨房。</p>
+      </div>
+    </div>
+
+    <div class="subpanel" id="sub-tips">
+      <div class="card">
+        <h3>出发前查天气，也查风</h3>
+        <p>下雨可以扛，大风才是真麻烦。阵风超过六级就考虑改期，帐篷和天幕都怕风。</p>
+      </div>
+      <div class="card">
+        <h3>天黑前扎好营</h3>
+        <p>预留至少一小时在天黑前完成搭帐篷和做饭。摸黑找平地、打地钉，体验会差很多。</p>
+      </div>
+      <div class="card">
+        <h3>保暖靠分层，不靠厚</h3>
+        <p>贴身排汗、中间保暖、外层防风。棉质衣服湿了就凉透，贴身层尽量选速干或羊毛。</p>
+      </div>
+      <div class="card">
+        <h3>水和食物多带一份</h3>
+        <p>按计划外多带一餐和一升水。路上耽搁、天气变化时，这一份就是底气。</p>
+      </div>
+      <div class="card">
+        <h3>带走所有垃圾</h3>
+        <p>包括食物残渣和纸巾。营地恢复到没人来过的样子，是露营最基本的礼貌。</p>
+      </div>
     </div>
   </section>
 
