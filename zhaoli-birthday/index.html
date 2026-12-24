@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>赵李生日快乐 像素版</title>
+<meta name="claude:search" content="一张写给赵李的复古像素风互动生日贺卡(8-bit pixel art birthday card)。点击或用键盘吹灭像素蛋糕上的五支蜡烛，随后放方块烟花、显示祝福语，还可以点空白处再放烟花、换一句祝福、重新点燃、播放芯片音乐版生日歌。深莓红星空、格纹桌布、掌机 RPG 对话框外观。">
+<style>
+:root{color-scheme:dark;--bg:#6e102b;--deep:#4a091b;--line:#2b0410;--cream:#fff3e2;--gold:#ffc94d}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--deep);color:var(--cream);font:600 16px/1.65 ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei",monospace;letter-spacing:.06em;overflow-x:hidden;overscroll-behavior-y:none;-webkit-font-smoothing:none}
+main{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+main.done{cursor:pointer}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;display:block}
+#scene{position:absolute;left:0;top:0;pointer-events:none}
+header{position:relative;padding:calc(20px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));text-align:center}
+h1{margin:0 0 14px;font-size:0;line-height:0}
+#title{margin:0 auto}
+/* RPG 对话框：缺角的双层硬边框 */
+#box{position:relative;max-width:440px;margin:4px auto 0;padding:10px 12px;background:var(--deep);border:3px solid var(--cream);box-shadow:0 -4px 0 0 var(--line),0 4px 0 var(--line),4px 0 0 var(--line),-4px 0 0 var(--line)}
+#msg{margin:0;min-height:3.3em;display:grid;place-content:center;text-wrap:balance}
+#hint{margin:12px 0 0;font-size:14px;line-height:20px;color:var(--gold);visibility:hidden;text-shadow:2px 2px 0 var(--line)}
+.done #hint{visibility:visible}
+#stage{flex:1;min-height:236px}
+.c{position:absolute;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.done .c{cursor:inherit}
+.c:focus{outline:none}
+.c:focus-visible{outline:3px solid var(--cream)}
+footer{position:relative;cursor:default;background:var(--deep);border-top:4px solid var(--line);box-shadow:inset 0 4px 0 #7a1531;padding:22px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:16px 14px;justify-content:center}
+.btn{font:inherit;letter-spacing:.06em;min-height:48px;padding:6px 18px;color:var(--cream);background:#8f1637;border:3px solid var(--line);box-shadow:inset 3px 3px 0 #c23a5c,inset -3px -3px 0 #6a0f29,0 5px 0 var(--line);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn.main{color:#4a091b;background:var(--gold);box-shadow:inset 3px 3px 0 #ffe9a8,inset -3px -3px 0 #d98d2b,0 5px 0 var(--line)}
+.btn:active{transform:translateY(5px);box-shadow:inset 3px 3px 0 #6a0f29}
+.btn.main:active{box-shadow:inset 3px 3px 0 #d98d2b}
+.btn:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+@media(max-width:480px){.btn{flex:1 1 40%;padding-inline:6px}.btn.main{flex-basis:100%}}
+@media(max-height:660px){header{padding-top:calc(10px + env(safe-area-inset-top,0px))}h1{margin-bottom:8px}#box{padding-block:4px}#hint{margin-top:6px}#stage{min-height:200px}footer{padding-top:14px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));row-gap:12px}}
+@media(min-width:700px){body{font-size:18px}}
+</style>
+</head>
+<body>
+<main id="card">
+<canvas id="scene" aria-hidden="true"></canvas>
+<header>
+<h1 aria-label="赵李，生日快乐"><canvas id="title" aria-hidden="true"></canvas></h1>
+<div id="box"><p id="msg" aria-live="polite">先许个愿，再把蜡烛吹灭。<br>点一下火苗，或按下面的按钮。</p></div>
+<p id="hint">点空白处，再放一朵烟花</p>
+</header>
+<div id="stage" role="group" aria-label="插着五支蜡烛的像素生日蛋糕"></div>
+<footer><button class="btn main" id="blow">吹灭蜡烛</button><button class="btn" id="next">换一句祝福</button><button class="btn" id="song">播放生日歌</button></footer>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),card=$('card'),stage=$('stage'),cv=$('scene'),g=cv.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const WISHES=[
+'愿你新的一岁，想做的事都有机会去做，想见的人都能见到。',
+'愿你平安健康，吃得香，睡得稳，笑得多。',
+'愿你努力的有回音，等待的有结果。',
+'愿你被生活温柔以待，也一直有让自己快乐的本事。',
+'愿今天的蛋糕很甜，往后的日子也是。',
+'新的一岁不用急着赶路，按自己的步子走就很好。',
+'不求事事顺利，只愿你遇到麻烦时，总有办法，也总有人帮忙。',
+'今天先好好吃蛋糕，别的事明天再说。'];
+
+/* ========== 1. 蛋糕像素图：在 104×94 的网格上画一次，之后只贴图 ========== */
+const CW=104,CH=94,CX=52,INK='#3a0513';
+const CANDLES=[-24,-12,0,12,24].map((d,i)=>({x:CX+d,y:[41,43,44,43,41][i],col:[['#ffc94d','#d98d2b'],['#ff7f9b','#c23a5c'],['#5cc0d0','#2f7f98'],['#ff7f9b','#c23a5c'],['#ffc94d','#d98d2b']][i],lit:true,smoke:-1}));
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const cake=mk(CW,CH);
+{
+ const B=Array.from({length:CH},()=>Array(CW)),put=(x,y,c)=>{if(c&&x>=0&&y>=0&&x<CW&&y<CH)B[y][x]=c};
+ const half=(rx,ry,d)=>Math.round(rx*Math.sqrt(Math.max(0,1-(d/ry)**2)));
+ const ell=(cy,rx,ry,c)=>{for(let d=-ry;d<=ry;d++){const h=half(rx,ry+.4,d);for(let x=-h;x<=h;x++)put(CX+x,cy+d,typeof c==='function'?c(x/rx,CX+x,cy+d):c)}};
+ /* 光从左上来；明暗分档，档与档之间用棋盘格抖动过渡 */
+ const tone=p=>(u,x,y)=>p[Math.min(p.length-1,Math.floor(Math.abs(u+.38)/1.38*p.length+((x+y)&1)*.45))];
+ const wall=(y0,rx,ry,h,paint)=>{for(let x=-rx;x<=rx;x++){const dy=Math.round(ry*Math.sqrt(1-(x/(rx+.5))**2));for(let k=0;k<=h;k++)put(CX+x,y0+dy+k,paint(x/rx,CX+x,y0+dy+k,k))}};
+ const pink=tone(['#ff9db1','#f27a95','#d9557a','#a9305a']),cream=tone(['#fffaf0','#fff3e2','#f3d3c4','#d3a199']),sponge=tone(['#ffe6c0','#f7cf9f','#e0a878','#b87850']);
+ /* 盘子 */
+ ell(83,50,8,'#b98a94');ell(81,50,8,cream);ell(81,46,6,'#d9b0b0');
+ /* 下层：粉色奶油 + 夹心 */
+ wall(59,43,7,17,(u,x,y,k)=>k>7&&k<11?cream(u,x,y):k===11?'#8f2348':pink(u,x,y));
+ ell(59,43,7,'#ffb7c6');ell(60,36,6,'#d9688a');
+ /* 上层：蛋糕胚 + 果酱线 + 滴落奶油 */
+ const L=[4,7,5,3,6,9,6,3,5,8,5,3,7,5,8,4,3];
+ const drip=x=>{const q=x-CX+32,i=Math.floor(q/4),m=q%4,n=L[i];return n-((m===0&&(L[i-1]??0)<n)||(m===3&&(L[i+1]??0)<n)?1:0)};
+ wall(40,32,5,16,(u,x,y,k)=>{const n=drip(x);return k<=n?(k===n&&n>4?'#f3d3c4':cream(u,x,y)):k===n+1?'#a5603f':k===11?'#d9557a':sponge(u,x,y)});
+ ell(40,32,5,'#fffaf0');ell(40,29,4,(u,x,y)=>(x+y)&1&&Math.abs(u)>.6?'#f3d3c4':'#ffeecb');
+ for(const [x,y] of [[24,49],[24,50],[37,49],[37,50],[37,51],[53,50],[53,51]])put(x,y,'#fff');
+ /* 草莓与奶油花 */
+ const pal={r:'#e8304a',R:'#ff6b74',d:'#a3142f',w:'#fff3e2',y:'#ffd98a',g:'#6fb04a',G:'#3f7a30',c:'#fffaf0',s:'#f3d3c4',k:INK};
+ const spr=(rows,x0,y0)=>rows.forEach((r,y)=>[...r].forEach((c,x)=>put(x0+x,y0+y,pal[c])));
+ const berry=['....kGk....','..kGgGgGk..','.kGgGGGgGk.','.kRwrGrrdk.','.kRwrryrdk.','ckrryrrrdkc','cckrrrydkcc','ccckrrdkccc','scccckccccs','.sssssssss.'];
+ [-38,-26,-13,0,13,26,38].forEach(d=>spr(berry,CX+d-5,56+Math.round(7*Math.sqrt(1-(d/43.5)**2))));
+ /* 斜条纹蜡烛 */
+ for(const {x,y,col} of CANDLES){
+  for(let i=-3;i<=4;i++)put(x+i,y+1,'#d9b48f');
+  for(let r=0;r<20;r++)for(let i=-3;i<=3;i++)put(x+i,y-r,Math.abs(i)===3?INK:((i+r+30)%7<3)?(i===2?'#e3c4bb':'#fffaf0'):col[i===2?1:0]);
+  for(let i=-2;i<=2;i++)put(x+i,y-20,INK)}
+ /* 给整体描一圈深色边 */
+ const q=cake.getContext('2d'),on=(x,y)=>B[y]&&B[y][x];
+ for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const c=B[y][x]||(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1)?INK:0);if(c){q.fillStyle=c;q.fillRect(x,y,1,1)}}
+}
+/* 火焰：4 帧轮播 */
+const FC={o:'#ff7a2b',y:'#ffc94d',w:'#fff8d8',b:'#7fa8ff'};
+const F1=['....o..','...oo..','...oo..','..oyo..','..oyyo.','.oyyyo.','.oywyo.','.oywyo.','.oywwo.','..oywo.','...b...'],F2=['.......','...o...','..o....','..ooo..','.oyyo..','.oyyyo.','oyywyo.','oywwyo.','.oywyo.','..owo..','...b...'];
+const flip=f=>f.map(r=>[...r].reverse().join('')),FLAMES=[F1,F2,flip(F1),flip(F2)];
+
+/* ========== 2. 布局：像素大小取设备像素整数倍，保证放大后锐利 ========== */
+let W=0,H=0,px=1,ox=0,oy=0,bg=null,stars=[],P=[],frame=0;
+const rgb=(a,b,t)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t))+')',BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const hits=CANDLES.map((c,i)=>{const b=document.createElement('button');b.className='c';b.type='button';stage.append(b);return b});
+const layout=()=>{
+ const m=card.getBoundingClientRect(),s=stage.getBoundingClientRect(),dpr=devicePixelRatio||1;
+ if(!m.width)return;
+ const d=Math.max(1,Math.floor(Math.min(m.width/(CW+2),s.height/(CH+2),6)*dpr));px=d/dpr;
+ W=Math.ceil(m.width/px);H=Math.ceil((s.bottom-m.top)/px);
+ cv.width=W;cv.height=H;cv.style.width=W*px+'px';cv.style.height=H*px+'px';
+ const top=Math.floor((s.top-m.top)/px),free=H-top-CH;
+ ox=Math.round((W-CW)/2);oy=H-CH-Math.max(1,Math.min(10,Math.floor(free/2)));
+ /* 夜空：五档色阶 + 有序抖动 + 淡网格；下方是格纹桌布 */
+ bg=mk(W,H);const q=bg.getContext('2d'),T=oy+76;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  if(y<T){const v=y/T*4,t=Math.min(4,Math.floor(v)+(v%1>(BAYER[(y&3)*4+(x&3)]+.5)/16?1:0));q.fillStyle=rgb([110,16,43],[143,22,55],t/4)}
+  else q.fillStyle=y===T?INK:y===T+1?'#c23a5c':['#5a0c23','#6e102b','#821637'][(((x-ox+800)>>3)&1)+(((y-T)>>2)&1)];
+  q.fillRect(x,y,1,1)}
+ q.fillStyle='rgba(255,190,190,.045)';
+ for(let x=(ox%12+12)%12;x<W;x+=12)q.fillRect(x,0,1,T);for(let y=T%12;y<T;y+=12)q.fillRect(0,y,W,1);
+ stars=Array.from({length:Math.min(44,Math.round(W*T/420))},(_,i)=>({x:(i*61+17)%W,y:(i*37+5)%Math.max(1,T-6),big:i%6===0,o:i*7%40}));
+ CANDLES.forEach((c,i)=>Object.assign(hits[i].style,{left:(ox+c.x-6)*px+'px',top:(oy+c.y-36)*px+'px',width:12*px+'px',height:38*px+'px'}));
+ title(dpr);draw()};
+/* 标题：把系统字体缩到 20px 后二值化，再放大成像素字 */
+const title=dpr=>{const t=$('title'),n=20,txt='赵李，生日快乐',w=n*7+2,h=n+5,s=Math.max(1,Math.floor(Math.min((card.clientWidth-32)/w,card.clientHeight>700&&card.clientWidth>600?3:2.25)*dpr))/dpr;
+ t.width=w;t.height=h;t.style.width=w*s+'px';t.style.height=h*s+'px';
+ const a=mk(w,h),q=a.getContext('2d',{willReadFrequently:true}),z=t.getContext('2d');q.font=`700 ${n}px "PingFang SC","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei",sans-serif`;q.textBaseline='middle';q.fillText(txt,0,h/2);
+ const D=q.getImageData(0,0,w,h).data;
+ for(const [o,c] of [[2,'#2b0410'],[1,'#c23a5c'],[0,'#fff3e2']]){z.fillStyle=c;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(D[(y*w+x)*4+3]>125)z.fillRect(x+(o?1:0),y+o,1,1)}};
+
+/* ========== 3. 逐帧绘制（约 12 帧/秒，保留掌机的顿挫感） ========== */
+const disc=(cx,cy,rx,ry)=>{for(let d=-ry;d<=ry;d++){const h=Math.round(rx*Math.sqrt(1-(d/(ry+.5))**2));g.fillRect(cx-h,cy+d,h*2+1,1)}};
+const draw=()=>{if(!bg)return;
+ g.globalAlpha=1;g.drawImage(bg,0,0);
+ for(const s of stars){const k=calm.matches?12:(frame+s.o)%40;g.globalAlpha=k<4?.75:k<24?.35:.15;g.fillStyle=s.big?'#ffc94d':'#fff3e2';g.fillRect(s.x,s.y,1,1);if(s.big&&k<24){g.globalAlpha*=.6;g.fillRect(s.x-1,s.y,3,1);g.fillRect(s.x,s.y-1,1,3)}}
+ const lit=CANDLES.filter(c=>c.lit).length;
+ if(lit){g.fillStyle='#ffb54d';g.globalAlpha=.085;const j=calm.matches?0:(frame>>2)&1;for(let i=0;i<4;i++)disc(ox+CX,oy+20,(14+i*11)*(.45+lit*.11)+j|0,(9+i*8)*(.45+lit*.11)+j|0)}
+ g.globalAlpha=1;g.drawImage(cake,ox,oy);
+ CANDLES.forEach((c,i)=>{const x=ox+c.x,y=oy+c.y-21;g.fillStyle=INK;g.fillRect(x,y-1,1,2);
+  if(c.lit){const f=FLAMES[calm.matches?0:((frame>>1)+i*3)%4];f.forEach((r,b)=>[...r].forEach((k,a)=>{if(FC[k]){g.fillStyle=FC[k];g.fillRect(x-3+a,y-12+b,1,1)}}))}
+  else if(c.smoke>=0){for(let k=0;k<4;k++){const a=c.smoke-k*3;if(a<0||a>13)continue;const z=a<4?2:a<9?3:a<12?2:1;g.fillStyle=a<5?'#fff3e2':a<10?'#e0a9ae':'#b0647a';g.fillRect(x+[0,1,1,0,-1,-1][(a>>1)%6]-(z>>1),y-3-a*2,z,z)}}});
+ for(const p of P){if(p.l<.25&&!p.still&&frame&1)continue;const z=p.l>.45?2:1;g.fillStyle=p.l>.85?'#fff8d8':p.col;g.fillRect(Math.round(p.x),Math.round(p.y),z,z)}};
+const step=()=>{frame++;for(const c of CANDLES)if(c.smoke>=0&&++c.smoke>24)c.smoke=-1;
+ for(const p of P){p.x+=p.u;p.y+=p.v;p.u*=.9;p.v=p.v*.9+.1;p.l-=.045}
+ P=P.filter(p=>p.l>0)};
+let last=0;const loop=now=>{if(now-last>=80){last=now;if(!calm.matches){step();draw()}}requestAnimationFrame(loop)};
+
+/* ========== 4. 状态与互动：所有延时任务进 timers，切换时一次清空 ========== */
+let done=false,timers=[],w=-1;
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const reset=()=>{timers.forEach(clearTimeout);timers=[];P=[]};
+const wish=()=>{w=(w+1)%WISHES.length;$('msg').textContent=WISHES[w]};
+const burst=(x,y,big)=>{if(P.length>500)return;
+ const cols=[['#ffc94d','#ff7a2b'],['#fff3e2','#ff9db1'],['#ff7f9b','#ffc94d'],['#8fdbe8','#fff3e2']][Math.random()*4|0];
+ for(const [n,v,c] of big?[[20,3.4,0],[12,1.9,1]]:[[14,2.5,0],[8,1.3,1]])for(let i=0;i<n;i++){const t=i/n*6.283+c*.2,s=v*(.92+Math.random()*.16),p={x,y,u:Math.cos(t)*s,v:Math.sin(t)*s,l:1,col:cols[c]};
+  if(calm.matches){p.x+=p.u*6;p.y+=p.v*6;p.l=.8;p.still=1}P.push(p)}
+ if(calm.matches){draw();const mine=P;later(()=>{if(P===mine){P=[];draw()}},1200)}}; /* 减弱动态：静态图案，稍后消失 */
+const sync=()=>{card.classList.toggle('done',done);$('blow').textContent=done?'重新点燃':'吹灭蜡烛';
+ CANDLES.forEach((c,i)=>hits[i].setAttribute('aria-label',`第${i+1}支蜡烛，${c.lit?'点燃中，按下吹灭':'已熄灭'}`));draw()};
+const putOut=c=>{if(!c.lit)return;c.lit=false;c.smoke=calm.matches?-1:0;
+ if(!done&&!CANDLES.some(c=>c.lit)){done=true;wish();
+  const top=(stage.getBoundingClientRect().top-card.getBoundingClientRect().top)/px,n=calm.matches?1:9;
+  for(let i=0;i<n;i++)later(()=>burst(W*(.14+Math.random()*.72)|0,top+4+Math.random()*(oy+34-top)|0,true),200+i*360)}
+ sync()};
+$('blow').onclick=()=>{const relight=done;reset();
+ if(relight){done=false;CANDLES.forEach(c=>{c.lit=true;c.smoke=-1});$('msg').textContent='蜡烛又亮了，再许一个愿吧。';sync()}
+ else CANDLES.filter(c=>c.lit).forEach((c,i)=>later(()=>putOut(c),i*160))};
+$('next').onclick=wish;
+card.onclick=e=>{const i=hits.indexOf(e.target);
+ if(i>=0&&CANDLES[i].lit)return putOut(CANDLES[i]);
+ if(!done||e.target.closest('footer'))return;
+ const r=card.getBoundingClientRect();
+ if(i>=0&&!e.detail)burst(ox+CANDLES[i].x,oy+CANDLES[i].y-28,false); /* 键盘触发 */
+ else burst((e.clientX-r.left)/px|0,(e.clientY-r.top)/px|0,false)};
+stage.onkeydown=e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()};
+
+/* ========== 5. 8-bit 生日歌：25% 脉冲波主旋律 + 三角波低音 + 弱音伴奏 ========== */
+let ac=null,master=null;
+const stop=()=>{if(!ac)return;const a=ac,m=master,t=a.currentTime;ac=master=null;$('song').textContent='播放生日歌';
+ m.gain.cancelScheduledValues(t);m.gain.setValueAtTime(m.gain.value,t);m.gain.linearRampToValueAtTime(0,t+.05);
+ setTimeout(()=>a.close().catch(()=>{}),100)};
+$('song').onclick=()=>{if(ac)return stop();
+ const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+ const a=ac=new A(),lp=a.createBiquadFilter();master=a.createGain();master.gain.value=.5;lp.type='lowpass';lp.frequency.value=5200;master.connect(lp).connect(a.destination);
+ a.resume().catch(()=>{if(ac===a)stop()});
+ const N=24,re=new Float32Array(N),im=new Float32Array(N);for(let n=1;n<N;n++)re[n]=2/(n*Math.PI)*Math.sin(n*Math.PI*.25);
+ const pulse=a.createPeriodicWave(re,im),B=.46,s=a.currentTime+.1;
+ const note=(n,b,d,vol,tri)=>{const t=s+b*B,L=d*B*.9,o=a.createOscillator(),e=a.createGain();
+  tri?o.type='triangle':o.setPeriodicWave(pulse);o.frequency.value=440*2**((n-69)/12);
+  e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(vol,t+.006);e.gain.linearRampToValueAtTime(vol*.55,t+Math.min(.09,L*.5));e.gain.setValueAtTime(vol*.55,t+L*.75);e.gain.linearRampToValueAtTime(0,t+L);
+  o.connect(e).connect(master);o.start(t);o.stop(t+L+.02);return o};
+ let beat=0,end;
+ for(const [n,d] of [[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2],[67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,2],[77,.75],[77,.25],[76,1],[72,1],[74,1],[72,2]]){end=note(n,beat,d,.26);beat+=d}
+ [[1,48,55,64],[4,43,55,62],[7,43,55,62],[10,48,55,64],[13,48,55,64],[16,41,57,60],[20,48,55,64],[23,48,55,64]].forEach(([b,r,x,y])=>{note(r,b,b===23?2:1,.34,true);if(b<23){note(x,b+1,.5,.07);note(y,b+2,b===20?.4:.5,.07)}});
+ end.onended=()=>{if(ac===a)stop()};
+ $('song').textContent='停止播放'};
+addEventListener('pagehide',stop);
+
+const ro=new ResizeObserver(layout);ro.observe(card);ro.observe(stage);
+layout();sync();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
