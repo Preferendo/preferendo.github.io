@@ -1,31 +1,150 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Preferendo</title>
+<meta name="description" content="Preferendo — hiking, manga, camping. Favorite brands and mountains worth walking.">
 <style>
-  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-         font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
-         background: linear-gradient(160deg, #dfeee2 0%, #f7f3e8 55%, #e8eef7 100%); color: #2c3a2e; }
-  main { text-align: center; padding: 2rem; }
-  h1 { font-size: 2.4rem; letter-spacing: .35em; margin: 0 0 .4rem; }
-  p { margin: .4rem 0; line-height: 1.8; color: #5a6b5c; }
-  .tag { display: inline-block; margin: .6rem .3rem 0; padding: .35rem .9rem; border: 1px solid #9db8a1;
-         border-radius: 999px; font-size: .9rem; background: rgba(255,255,255,.55); }
-  footer { margin-top: 2.2rem; font-size: .8rem; color: #8a978c; }
+  :root {
+    --ink: #2c3a2e;
+    --muted: #5a6b5c;
+    --faint: #8a978c;
+    --line: #9db8a1;
+    --card: rgba(255,255,255,.62);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: linear-gradient(160deg, #dfeee2 0%, #f7f3e8 55%, #e8eef7 100%);
+    color: var(--ink);
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 4.5rem 1.5rem 3rem; text-align: center; }
+  h1 { font-size: 2.6rem; letter-spacing: .35em; margin: 0 0 .6rem; font-weight: 600; }
+  .intro { margin: .4rem 0 0; line-height: 1.9; color: var(--muted); }
+  .tags { margin-top: 1.6rem; }
+  .tag {
+    display: inline-block; margin: .35rem .3rem 0; padding: .45rem 1.1rem;
+    border: 1px solid var(--line); border-radius: 999px; font-size: .95rem;
+    background: rgba(255,255,255,.55); color: var(--ink);
+    font-family: inherit; cursor: pointer; transition: background .2s, border-color .2s;
+  }
+  .tag:hover { background: rgba(255,255,255,.9); }
+  .tag.active { background: #2c3a2e; color: #f2f5ee; border-color: #2c3a2e; }
+  .panel { display: none; margin-top: 2.4rem; text-align: left; }
+  .panel.open { display: block; animation: fade .35s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .subtags { text-align: center; margin-bottom: 1.8rem; }
+  .subtag {
+    display: inline-block; margin: 0 .3rem; padding: .4rem 1rem;
+    border: 1px dashed var(--line); border-radius: 999px; font-size: .9rem;
+    background: transparent; color: var(--muted); font-family: inherit; cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .subtag:hover { background: rgba(255,255,255,.8); }
+  .subtag.active { background: #46624c; color: #f2f5ee; border: 1px solid #46624c; }
+  .subpanel { display: none; }
+  .subpanel.open { display: block; animation: fade .35s ease; }
+  .card {
+    background: var(--card); border: 1px solid rgba(157,184,161,.55);
+    border-radius: 16px; padding: 1.1rem 1.3rem; margin-bottom: .9rem;
+  }
+  .card h3 { margin: 0 0 .35rem; font-size: 1.05rem; letter-spacing: .04em; }
+  .card h3 .meta { font-weight: 400; font-size: .82rem; color: var(--faint); margin-left: .5rem; letter-spacing: 0; }
+  .card p { margin: 0; line-height: 1.75; color: var(--muted); font-size: .95rem; }
+  footer { margin-top: 3rem; font-size: .8rem; color: var(--faint); text-align: center; }
 </style>
 </head>
 <body>
 <main>
   <h1>Preferendo</h1>
-  <p>喜歡爬山、旅行，和慢慢看漫畫的人。</p>
-  <div>
-    <span class="tag">⛰️ Hiking</span>
-    <span class="tag">📚 Manga</span>
-    <span class="tag">⛺ Camping</span>
+  <p class="intro">Someone who likes hiking, traveling,<br>and reading manga, slowly.</p>
+
+  <div class="tags">
+    <button class="tag" data-panel="hiking" aria-expanded="false">⛰️ Hiking</button>
+    <span class="tag" aria-disabled="true">📚 Manga</span>
+    <span class="tag" aria-disabled="true">⛺ Camping</span>
   </div>
+
+  <section class="panel" id="panel-hiking">
+    <div class="subtags">
+      <button class="subtag" data-sub="brands" aria-expanded="false">Favorite Brands</button>
+      <button class="subtag" data-sub="mountains" aria-expanded="false">Mountains</button>
+    </div>
+
+    <div class="subpanel" id="sub-brands">
+      <div class="card">
+        <h3>nanamica<span class="meta">Tokyo, Japan</span></h3>
+        <p>Quiet, functional clothing that works in the city and on the trail. Their M51 parka is the piece I keep coming back to — plain on the outside, thoughtfully made underneath.</p>
+      </div>
+      <div class="card">
+        <h3>Goldwin<span class="meta">Japan</span></h3>
+        <p>Technical outdoor gear with a clean, minimal look. Goldwin makes serious mountain clothing that never shouts about it.</p>
+      </div>
+      <div class="card">
+        <h3>and wander<span class="meta">Tokyo, Japan</span></h3>
+        <p>Founded by two former Issey Miyake designers. Reflective details, unusual fabrics, and a playful take on hiking gear — function with a sense of humor.</p>
+      </div>
+      <div class="card">
+        <h3>The North Face Purple Label<span class="meta">Japan</span></h3>
+        <p>The Japan-only line by nanamica's Eiichiro Homma. Classic outdoor silhouettes remade in better fabrics, cut for everyday life.</p>
+      </div>
+      <div class="card">
+        <h3>Snow Peak<span class="meta">Niigata, Japan</span></h3>
+        <p>Camping equipment built to last decades, and clothing to match. Their insulated pants are made for cold mornings at the campsite.</p>
+      </div>
+    </div>
+
+    <div class="subpanel" id="sub-mountains">
+      <div class="card">
+        <h3>Mount Fuji<span class="meta">3,776 m · Shizuoka / Yamanashi, Japan</span></h3>
+        <p>Japan's highest peak and its most famous silhouette. Most people climb at night to watch the sunrise from the summit — a long, slow line of headlamps up the volcanic slope.</p>
+      </div>
+      <div class="card">
+        <h3>Mount Takao<span class="meta">599 m · Tokyo, Japan</span></h3>
+        <p>An easy day hike an hour from central Tokyo, with a temple halfway up and, on a clear winter morning, a view of Mount Fuji from the top.</p>
+      </div>
+      <div class="card">
+        <h3>Mount Huang (Huangshan)<span class="meta">1,864 m · Anhui, China</span></h3>
+        <p>Granite peaks, twisted pines, and a sea of clouds. The mountain that shaped centuries of Chinese landscape painting — best seen at dawn, before the crowds.</p>
+      </div>
+      <div class="card">
+        <h3>Zijin Mountain<span class="meta">448 m · Nanjing, China</span></h3>
+        <p>The green hill on Nanjing's east side, close enough for a morning walk before class. Forest paths, old stone steps, and the city spread out below.</p>
+      </div>
+    </div>
+  </section>
+
   <footer>preferendo.loc.cc</footer>
 </main>
+
+<script>
+  const tag = document.querySelector('.tag[data-panel]');
+  const panel = document.getElementById('panel-hiking');
+  tag.addEventListener('click', () => {
+    const open = panel.classList.toggle('open');
+    tag.classList.toggle('active', open);
+    tag.setAttribute('aria-expanded', open);
+  });
+
+  const subtags = document.querySelectorAll('.subtag');
+  subtags.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById('sub-' + btn.dataset.sub);
+      const wasOpen = target.classList.contains('open');
+      subtags.forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-expanded', 'false');
+        document.getElementById('sub-' + b.dataset.sub).classList.remove('open');
+      });
+      if (!wasOpen) {
+        target.classList.add('open');
+        btn.classList.add('active');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+</script>
 </body>
 </html>
